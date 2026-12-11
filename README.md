@@ -1,7 +1,6 @@
 # Entrega de Moto — Jogo de Entregas
 
-**Autor:** Kaiky Yoshio Ono Marins  
-**Categoria:** JavaScript · Canvas · Jogos para navegador  
+**Categoria:** JavaScript · Canvas · Jogos para navegador
 **Status:** Protótipo
 
 ## Visão geral
@@ -28,5 +27,3 @@ Pequeno jogo de entregas desenvolvido com HTML, CSS e JavaScript. A lógica dese
 ## Como executar
 
 Abra `index.html` em um navegador moderno. Os arquivos principais são `game.js`, `index.html` e `style.css`.
-
-© 2026 Kaiky Yoshio Ono Marins.
