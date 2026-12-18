@@ -11,7 +11,7 @@ Pequeno jogo de entregas desenvolvido com HTML, CSS e JavaScript. A lógica dese
 
 ## Mecânicas presentes no código
 
-- Personagem controlado pelo teclado.
+- Personagem controlado por toque ou teclado.
 - Geração de destinos de entrega.
 - Atualização de combustível e dinheiro.
 - Contagem de entregas concluídas.
@@ -27,3 +27,7 @@ Pequeno jogo de entregas desenvolvido com HTML, CSS e JavaScript. A lógica dese
 ## Como executar
 
 Abra `index.html` em um navegador moderno. Os arquivos principais são `game.js`, `index.html` e `style.css`.
+
+## Controles
+
+Segure as setas na tela ou use WASD e as setas do teclado. Alcance o círculo amarelo para receber R$ 50 e recuperar combustível. Use Reiniciar para começar uma nova partida.
