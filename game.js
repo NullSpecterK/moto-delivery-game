@@ -28,39 +28,50 @@ function generateDelivery(){
     };
 }
 
-window.addEventListener("keydown", e=>{
-    keys[e.key] = true;
-});
-
-window.addEventListener("keyup", e=>{
-    keys[e.key] = false;
-});
-
-function update(){
-
-    if(fuel > 0){
-
-        if(keys["ArrowUp"] || keys["w"]) player.y -= player.speed;
-        if(keys["ArrowDown"] || keys["s"]) player.y += player.speed;
-        if(keys["ArrowLeft"] || keys["a"]) player.x -= player.speed;
-        if(keys["ArrowRight"] || keys["d"]) player.x += player.speed;
-
-        if(
-            keys["ArrowUp"] ||
-            keys["ArrowDown"] ||
-            keys["ArrowLeft"] ||
-            keys["ArrowRight"] ||
-            keys["w"] ||
-            keys["a"] ||
-            keys["s"] ||
-            keys["d"]
-        ){
-            fuel -= 0.02;
+let last;
+const restart = document.getElementById('restart');
+function release(){
+    for(const k in keys) delete keys[k];
+    last = undefined;
+}
+window.addEventListener('blur', release);
+document.addEventListener('visibilitychange', release);
+for(const event of ['keydown','keyup']){
+    window.addEventListener(event, e=>{
+        const key = e.key.length===1 ? e.key.toLowerCase() : e.key;
+        if(!['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) return;
+        e.preventDefault();
+        keys[key] = event==='keydown';
+    });
+}
+for(const b of document.querySelectorAll('[data-key]')){
+    b.onpointerdown = e=>{
+        b.setPointerCapture(e.pointerId);
+        keys[b.dataset.key]=true;
+    };
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{keys[b.dataset.key]=false};
+}
+restart.onclick=()=>{
+    release();
+    player.x=player.y=fuel=100;
+    money=deliveries=0;
+    delivery=generateDelivery();
+};
+function update(dt){
+    if(fuel>0){
+        const x=Number(!!(keys.ArrowRight||keys.d))-Number(!!(keys.ArrowLeft||keys.a));
+        const y=Number(!!(keys.ArrowDown||keys.s))-Number(!!(keys.ArrowUp||keys.w));
+        const length=Math.hypot(x,y);
+        if(length){
+            const move=player.speed*60*Math.min(dt,fuel/1.2)/length;
+            player.x=Math.max(0,Math.min(canvas.width-player.width,player.x+move*x));
+            player.y=Math.max(0,Math.min(canvas.height-player.height,player.y+move*y));
+            fuel=Math.max(0,fuel-1.2*dt);
         }
     }
-
-    const dx = player.x - delivery.x;
-    const dy = player.y - delivery.y;
+    restart.textContent=fuel>0?'Reiniciar':'Sem combustível · Jogar novamente';
+    const dx=player.x+player.width/2-delivery.x;
+    const dy=player.y+player.height/2-delivery.y;
     const distance = Math.sqrt(dx*dx + dy*dy);
 
     if(distance < 40){
@@ -72,7 +83,7 @@ function update(){
     }
 
     moneyText.textContent = money;
-    fuelText.textContent = fuel.toFixed(0);
+    fuelText.textContent = Math.ceil(fuel);
     deliveriesText.textContent = deliveries;
 }
 
@@ -117,10 +128,11 @@ function render(){
     drawPlayer();
 }
 
-function gameLoop(){
-    update();
+function gameLoop(now){
+    update(last===undefined?0:Math.min(.1,(now-last)/1000));
+    last=now;
     render();
     requestAnimationFrame(gameLoop);
 }
 
-gameLoop();
+requestAnimationFrame(gameLoop);
